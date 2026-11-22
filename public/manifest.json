@@ -1,0 +1,19 @@
+{
+  "name": "CampusNav 3D — College Indoor Navigation",
+  "short_name": "CampusNav 3D",
+  "description": "7-Floor College Indoor Navigation System (Sketch to Hologram)",
+  "start_url": "/campusnav-3d/",
+  "scope": "/campusnav-3d/",
+  "display": "standalone",
+  "background_color": "#050B1F",
+  "theme_color": "#050B1F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/campusnav-3d/vite.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
