@@ -9,6 +9,7 @@ import { FloorMesh } from './FloorMesh';
 import { CoreMesh } from './CoreMesh';
 import { RouteMesh } from './RouteMesh';
 import { BeaconMesh } from './BeaconMesh';
+import { GaneshaShrineMesh } from './GaneshaShrineMesh';
 import { SceneControls } from './SceneControls';
 import { SvgBlueprintFallback } from './SvgBlueprintFallback';
 import { Loader2 } from 'lucide-react';
@@ -174,6 +175,9 @@ export const BuildingScene: React.FC<BuildingSceneProps> = ({
 
               {/* Start & Destination Beacons */}
               <BeaconMesh explodeFactor={explode} />
+
+              {/* Ground Floor Auspicious Lord Ganesha Shrine */}
+              <GaneshaShrineMesh explodeFactor={explode} />
             </group>
           </Suspense>
         </Canvas>

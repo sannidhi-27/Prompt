@@ -9,14 +9,14 @@ export const Footer: React.FC = () => {
         {/* Brand & Mission */}
         <div className="space-y-2 md:col-span-1">
           <div className="flex items-center gap-2">
-            <Navigation2 className="w-4 h-4 text-cyan" />
-            <span className="font-heading font-bold text-slate-100 text-sm">CampusNav 3D</span>
+            <Navigation2 className="w-4 h-4 text-cyan-400" />
+            <span className="font-heading font-black text-white text-sm">AMC WAYFINDER</span>
           </div>
           <p className="text-slate-400 text-[11px] leading-relaxed">
-            Indoor navigation system for our 7-floor Engineering & Science complex. Sketch-to-hologram interactive radar.
+            Smart 3D Campus & 7-Floor Indoor Navigation for AMC Engineering College, Bangalore. Find your way. Every floor. Every room.
           </p>
-          <div className="text-[10px] font-mono text-cyan/70">
-            BASE URL: /campusnav-3d/
+          <div className="text-[10px] font-mono text-cyan-400/70">
+            AMC ENGINEERING COLLEGE • BANGALORE
           </div>
         </div>
 
@@ -68,11 +68,11 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto pt-6 mt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
-        <div>© 2026 CampusNav 3D • Engineering & Science Complex</div>
-        <div className="font-mono text-cyan/60 flex items-center gap-2">
-          <span>MIDNIGHT NAVY #050B1F</span>
+        <div>© 2026 AMC WAYFINDER • AMC Engineering College, Bangalore</div>
+        <div className="font-mono text-cyan-400/60 flex items-center gap-2">
+          <span>BANNERGHATTA ROAD</span>
           <span>•</span>
-          <span>ELECTRIC CYAN #22D3EE</span>
+          <span>SMART WAYFINDING</span>
         </div>
       </div>
     </footer>

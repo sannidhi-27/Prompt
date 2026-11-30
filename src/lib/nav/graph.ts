@@ -1,5 +1,6 @@
 import { NavNode, NavEdge, NavigationMode } from '../../data/types';
-import { nodes, edges } from '../../data/building';
+import { campusDataService } from '../../services/campusDataService';
+import { nodes as defaultBuildingNodes, edges as defaultBuildingEdges } from '../../data/building';
 import { BlockedEdge } from '../../store/useNavStore';
 
 export interface AdjacencyItem {
@@ -13,10 +14,20 @@ export class NavigationGraph {
   edges: NavEdge[];
   adjacency: Map<string, AdjacencyItem[]>;
 
-  constructor(nodeMap: Record<string, NavNode> = nodes, edgeList: NavEdge[] = edges) {
-    this.nodes = nodeMap;
-    this.edges = edgeList;
+  constructor(
+    nodeMap?: Record<string, NavNode>,
+    edgeList?: NavEdge[]
+  ) {
+    this.nodes = nodeMap || campusDataService.getNodes() || defaultBuildingNodes;
+    this.edges = edgeList || campusDataService.getEdges() || defaultBuildingEdges;
     this.adjacency = new Map();
+    this.buildAdjacency();
+  }
+
+  public rebuild(nodeMap?: Record<string, NavNode>, edgeList?: NavEdge[]) {
+    this.nodes = nodeMap || campusDataService.getNodes() || defaultBuildingNodes;
+    this.edges = edgeList || campusDataService.getEdges() || defaultBuildingEdges;
+    this.adjacency.clear();
     this.buildAdjacency();
   }
 

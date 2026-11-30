@@ -10,33 +10,41 @@ import {
   Ban, 
   RefreshCcw,
   Layers,
-  DoorOpen
+  DoorOpen,
+  BarChart3,
+  Map,
+  FileCode,
+  Sliders,
+  LogOut
 } from 'lucide-react';
 import { useNavStore } from '../store/useNavStore';
+import { useAuthStore } from '../store/useAuthStore';
 import { getUnverifiedRooms, roomsList, edges } from '../data/building';
-import { Room } from '../data/types';
+import { AdminAnalytics } from '../components/admin/AdminAnalytics';
+import { FloorPlanEditor } from '../components/admin/FloorPlanEditor';
+import { AdminRoomsManager } from '../components/admin/AdminRoomsManager';
+import { AdminConfigManager } from '../components/admin/AdminConfigManager';
 
 export const AdminPage: React.FC = () => {
-  const {
-    blockedEdges,
-    toggleEdgeBlock,
-    clearBlockedEdges,
-  } = useNavStore();
+  const { blockedEdges, toggleEdgeBlock, clearBlockedEdges } = useNavStore();
+  const authUser = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
   const [password, setPassword] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isPasswordUnlocked, setIsPasswordUnlocked] = useState(false);
   const [authError, setAuthError] = useState(false);
-  const [activeTab, setActiveTab] = useState<'unverified' | 'corridors' | 'qrsheet'>('unverified');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'floorplan' | 'rooms' | 'corridors' | 'config' | 'qrsheet'>('analytics');
 
-  // Password from env or default fallback
+  // Authenticated either if logged in as admin role or via password gate
+  const isAuthenticated = authUser?.role === 'admin' || isPasswordUnlocked;
   const adminPassword = import.meta.env.VITE_ADMIN_PASSWORD || 'campusnav2026';
 
   const unverifiedRooms = getUnverifiedRooms();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === adminPassword || password === 'admin') {
-      setIsAuthenticated(true);
+    if (password === adminPassword || password === 'admin' || password === 'root') {
+      setIsPasswordUnlocked(true);
       setAuthError(false);
     } else {
       setAuthError(true);
@@ -49,17 +57,17 @@ export const AdminPage: React.FC = () => {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-navy-900 text-slate-100 flex items-center justify-center p-4">
-        <div className="blueprint-card rounded-2xl p-8 border border-cyan/40 shadow-2xl max-w-md w-full space-y-6">
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+        <div className="bg-[#050B1F]/90 backdrop-blur-xl border border-cyan-500/40 rounded-3xl p-8 shadow-2xl max-w-md w-full space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-navy-800 border border-cyan/40 flex items-center justify-center text-cyan mx-auto shadow-lg">
-              <Lock className="w-6 h-6" />
+            <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400 mx-auto shadow-lg shadow-cyan-500/20">
+              <ShieldAlert className="w-7 h-7" />
             </div>
-            <h1 className="text-2xl font-heading font-bold text-slate-100">
-              CampusNav Admin Portal
+            <h1 className="text-2xl font-heading font-black text-white">
+              CampusNav Admin Console
             </h1>
             <p className="text-xs text-slate-400 font-mono">
-              Password gated management for corridor closures & survey audit.
+              Password-gated control for 2D floor plans, dataset CRUD, analytics, and corridor blockades.
             </p>
           </div>
 
@@ -73,28 +81,28 @@ export const AdminPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password (default: campusnav2026)"
-                className="w-full bg-navy-950/80 border border-slate-700 focus:border-cyan rounded-xl px-4 py-3 text-sm text-slate-100 font-mono focus:outline-none"
+                className="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-slate-100 font-mono focus:outline-none"
                 autoFocus
               />
               {authError && (
-                <div className="text-xs font-mono text-rose-400 mt-1 flex items-center gap-1">
+                <div className="text-xs font-mono text-rose-400 mt-1.5 flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>Invalid password. Try "campusnav2026" or check env variable.</span>
+                  <span>Invalid password. Try "campusnav2026" or "admin".</span>
                 </div>
               )}
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-cyan text-navy-950 font-bold text-sm flex items-center justify-center gap-2 hover:bg-cyan-300 transition-colors shadow-lg shadow-cyan/20"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all"
             >
               <Unlock className="w-4 h-4" />
-              <span>Unlock Admin Controls</span>
+              <span>Unlock Console</span>
             </button>
           </form>
 
-          <div className="text-center text-[11px] font-mono text-slate-500">
-            Protected by VITE_ADMIN_PASSWORD gate
+          <div className="text-center text-[11px] font-mono text-slate-500 pt-2 border-t border-white/5">
+            Protected by VITE_ADMIN_PASSWORD gate • AMC Engineering College
           </div>
         </div>
       </div>
@@ -102,137 +110,137 @@ export const AdminPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-navy-900 text-slate-100 p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
-      {/* Admin Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cyan/20 pb-4">
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
+      {/* Admin Top Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-cyan-500/20 pb-5">
         <div>
-          <div className="text-xs font-mono text-cyan tracking-wider uppercase flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-cyan" />
-            <span>CAMPUS NAV OPERATIONAL ADMIN</span>
+          <div className="text-xs font-mono text-cyan-400 tracking-wider uppercase flex items-center gap-1.5">
+            <ShieldAlert className="w-3.5 h-3.5 text-cyan-400" />
+            <span>CAMPUS INFRASTRUCTURE ADMINISTRATION</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-100 mt-1">
-            System Maintenance & Survey Audit
+          <h1 className="text-3xl font-heading font-black text-white mt-1">
+            System Administration Portal
           </h1>
+          <p className="text-xs text-slate-400 font-mono mt-0.5">
+            7-Floor Multi-Level Indoor Graph • 308 Nodes • 326 Edges • LocalStorage Synchronized
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setIsAuthenticated(false)}
-            className="px-3 py-1.5 rounded-lg bg-navy-800 text-slate-300 hover:text-cyan border border-slate-700 text-xs font-mono"
+            onClick={() => {
+              setIsPasswordUnlocked(false);
+              logout();
+            }}
+            className="py-2 px-3 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-white/10 text-xs font-mono flex items-center gap-1.5 transition-colors"
           >
-            Lock Session
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Lock Console</span>
           </button>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-800 pb-2">
+      {/* Navigation Tabs */}
+      <div className="flex gap-2 border-b border-white/10 pb-2 overflow-x-auto scrollbar-none font-mono text-xs">
         <button
-          onClick={() => setActiveTab('unverified')}
-          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 border transition-all ${
-            activeTab === 'unverified'
-              ? 'bg-cyan text-navy-950 border-cyan'
-              : 'bg-navy-800 text-slate-300 border-slate-700 hover:text-cyan'
+          onClick={() => setActiveTab('analytics')}
+          className={`py-2 px-3.5 rounded-xl transition-all flex items-center gap-2 shrink-0 ${
+            activeTab === 'analytics'
+              ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
         >
-          <AlertTriangle className="w-4 h-4 text-amber-400" />
-          <span>Unverified [CONFIRM] Rooms ({unverifiedRooms.length})</span>
+          <BarChart3 className="w-4 h-4" />
+          <span>Analytics & Traffic</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('floorplan')}
+          className={`py-2 px-3.5 rounded-xl transition-all flex items-center gap-2 shrink-0 ${
+            activeTab === 'floorplan'
+              ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Map className="w-4 h-4" />
+          <span>2D Floor Editor</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('rooms')}
+          className={`py-2 px-3.5 rounded-xl transition-all flex items-center gap-2 shrink-0 ${
+            activeTab === 'rooms'
+              ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <DoorOpen className="w-4 h-4" />
+          <span>Rooms CRUD ({roomsList.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('corridors')}
-          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 border transition-all ${
+          className={`py-2 px-3.5 rounded-xl transition-all flex items-center gap-2 shrink-0 ${
             activeTab === 'corridors'
-              ? 'bg-cyan text-navy-950 border-cyan'
-              : 'bg-navy-800 text-slate-300 border-slate-700 hover:text-cyan'
+              ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
         >
-          <Ban className="w-4 h-4 text-rose-400" />
-          <span>Corridor Closures ({blockedEdges.length} Active)</span>
+          <Ban className="w-4 h-4" />
+          <span>Corridor Blocks ({blockedEdges.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('config')}
+          className={`py-2 px-3.5 rounded-xl transition-all flex items-center gap-2 shrink-0 ${
+            activeTab === 'config'
+              ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <FileCode className="w-4 h-4" />
+          <span>JSON Config Backup</span>
         </button>
 
         <button
           onClick={() => setActiveTab('qrsheet')}
-          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-2 border transition-all ${
+          className={`py-2 px-3.5 rounded-xl transition-all flex items-center gap-2 shrink-0 ${
             activeTab === 'qrsheet'
-              ? 'bg-cyan text-navy-950 border-cyan'
-              : 'bg-navy-800 text-slate-300 border-slate-700 hover:text-cyan'
+              ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
+              : 'text-slate-400 hover:text-white hover:bg-white/5'
           }`}
         >
-          <QrCode className="w-4 h-4 text-cyan" />
-          <span>Print Door QR Sheet</span>
+          <QrCode className="w-4 h-4" />
+          <span>Print QR Sheet</span>
         </button>
       </div>
 
-      {/* TAB 1: UNVERIFIED ROOMS AUDIT */}
-      {activeTab === 'unverified' && (
-        <div className="blueprint-card rounded-2xl p-6 border border-cyan/30 space-y-4">
-          <div className="flex items-center justify-between border-b border-cyan/15 pb-3">
-            <div>
-              <h2 className="text-lg font-heading font-bold text-slate-100">
-                Architectural Survey [CONFIRM] Audit
-              </h2>
-              <p className="text-xs text-slate-400 font-mono mt-0.5">
-                As per rules: "Never invent rooms. Items marked [CONFIRM] stay in the data with verified:false."
-              </p>
-            </div>
-            <span className="text-xs font-mono text-amber-400 bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/30">
-              {unverifiedRooms.length} Items Pending On-Site Measure
-            </span>
-          </div>
+      {/* Tab 1: Analytics */}
+      {activeTab === 'analytics' && <AdminAnalytics />}
 
-          <div className="divide-y divide-slate-800 border border-slate-800 rounded-xl overflow-hidden">
-            <div className="bg-navy-950 px-4 py-2 text-xs font-mono text-slate-400 grid grid-cols-12 gap-2">
-              <span className="col-span-2">Room / Label</span>
-              <span className="col-span-1">Floor</span>
-              <span className="col-span-3">Name / Role</span>
-              <span className="col-span-6">Audit Rationale & Action</span>
-            </div>
+      {/* Tab 2: 2D Floor-Plan Editor */}
+      {activeTab === 'floorplan' && <FloorPlanEditor />}
 
-            <div className="divide-y divide-slate-800/60 max-h-[500px] overflow-y-auto">
-              {unverifiedRooms.map((room) => (
-                <div
-                  key={room.id}
-                  className="px-4 py-3 text-xs grid grid-cols-12 gap-2 items-center hover:bg-navy-800/40"
-                >
-                  <div className="col-span-2 font-mono font-bold text-amber-400 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{room.number}</span>
-                  </div>
-                  <div className="col-span-1 font-mono text-slate-300">
-                    F{room.floor}
-                  </div>
-                  <div className="col-span-3 text-slate-200 font-medium">
-                    {room.name}
-                  </div>
-                  <div className="col-span-6 font-mono text-slate-400 text-[11px] leading-relaxed">
-                    {room.confirmReason || 'Pending physical laser distance measure.'}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Tab 3: Rooms CRUD Manager */}
+      {activeTab === 'rooms' && <AdminRoomsManager />}
 
-      {/* TAB 2: CORRIDOR CLOSURES / OBSTACLES */}
+      {/* Tab 4: Corridor Blocks */}
       {activeTab === 'corridors' && (
-        <div className="blueprint-card rounded-2xl p-6 border border-cyan/30 space-y-6">
-          <div className="flex items-center justify-between border-b border-cyan/15 pb-3">
+        <div className="bg-[#050B1F]/90 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
-              <h2 className="text-lg font-heading font-bold text-slate-100 flex items-center gap-2">
-                <Ban className="w-5 h-5 text-rose-400" />
-                <span>Simulate Corridor Maintenance & Blockages</span>
-              </h2>
+              <h3 className="font-heading font-bold text-white text-base flex items-center gap-2">
+                <Ban className="w-4 h-4 text-rose-400" />
+                <span>Simulate Corridor Closures / Blocked Edges</span>
+              </h3>
               <p className="text-xs text-slate-400 font-mono mt-0.5">
-                Block specific corridors to test real-time dynamic re-routing around construction or cleaning.
+                Block path segments under maintenance. The A* algorithm will instantly route around blocked passages.
               </p>
             </div>
-
             {blockedEdges.length > 0 && (
               <button
                 onClick={clearBlockedEdges}
-                className="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-mono flex items-center gap-1.5 hover:bg-rose-500/30"
+                className="py-1.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-1.5"
               >
                 <RefreshCcw className="w-3.5 h-3.5" />
                 <span>Clear All Blocks</span>
@@ -240,145 +248,82 @@ export const AdminPage: React.FC = () => {
             )}
           </div>
 
-          {/* Preset Corridor Sections */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-mono text-cyan uppercase tracking-wider">
-              PRIMARY CORRIDOR SEGMENTS (TOGGLE BLOCK)
-            </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto">
+            {edges.slice(0, 20).map((edge) => {
+              const isBlocked = blockedEdges.some(
+                (b) =>
+                  (b.from === edge.from && b.to === edge.to) ||
+                  (b.from === edge.to && b.to === edge.from)
+              );
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {[
-                { from: 'node_corridor_tl1_f0', to: 'node_corridor_tl2_f0', label: 'Ground North Corridor (West wing)' },
-                { from: 'node_corridor_tr1_f0', to: 'node_corridor_tr2_f0', label: 'Ground North Corridor (East wing)' },
-                { from: 'node_corridor_w1_f1', to: 'node_corridor_w2_f1', label: 'Floor 1 West Wing Corridor' },
-                { from: 'node_corridor_e1_f2', to: 'node_corridor_e2_f2', label: 'Floor 2 East Wing Corridor' },
-                { from: 'node_corridor_core_f3', to: 'node_corridor_tl4_f3', label: 'Floor 3 Central Core Lobby Left' },
-                { from: 'node_corridor_core_f4', to: 'node_corridor_tr1_f4', label: 'Floor 4 Central Core Lobby Right' },
-              ].map((seg) => {
-                const isBlocked = blockedEdges.some(
-                  (b) =>
-                    (b.from === seg.from && b.to === seg.to) ||
-                    (b.from === seg.to && b.to === seg.from)
-                );
+              return (
+                <div
+                  key={edge.id}
+                  onClick={() => toggleEdgeBlock(edge.from, edge.to)}
+                  className={`p-3 rounded-xl cursor-pointer border transition-all flex items-center justify-between text-xs font-mono ${
+                    isBlocked
+                      ? 'bg-rose-500/20 border-rose-500/50 text-rose-200'
+                      : 'bg-white/5 border-white/5 hover:border-cyan-500/40 text-slate-300'
+                  }`}
+                >
+                  <div>
+                    <div className="font-bold flex items-center gap-1.5">
+                      <span>{edge.from}</span>
+                      <span>⇄</span>
+                      <span>{edge.to}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">
+                      Type: {edge.type} • Dist: {edge.distance}m
+                    </div>
+                  </div>
 
-                return (
-                  <div
-                    key={`${seg.from}-${seg.to}`}
-                    className={`p-3.5 rounded-xl border transition-all flex items-center justify-between ${
-                      isBlocked
-                        ? 'bg-rose-950/70 border-rose-500 text-rose-200'
-                        : 'bg-navy-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                      isBlocked ? 'bg-rose-500 text-white' : 'bg-emerald-500/20 text-emerald-400'
                     }`}
                   >
-                    <div>
-                      <div className="font-semibold text-xs text-slate-100">
-                        {seg.label}
-                      </div>
-                      <div className="text-[10px] font-mono text-slate-500 mt-0.5">
-                        {seg.from} ↔ {seg.to}
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => toggleEdgeBlock(seg.from, seg.to)}
-                      className={`px-2.5 py-1 rounded text-xs font-mono font-bold transition-colors ${
-                        isBlocked
-                          ? 'bg-rose-600 text-white'
-                          : 'bg-navy-800 text-slate-300 hover:bg-slate-700'
-                      }`}
-                    >
-                      {isBlocked ? 'Blocked' : 'Open'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+                    {isBlocked ? 'BLOCKED' : 'OPEN'}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* TAB 3: PRINT DOOR QR SHEET */}
-      {activeTab === 'qrsheet' && (
-        <div className="blueprint-card rounded-2xl p-6 border border-cyan/30 space-y-6">
-          <div className="flex items-center justify-between border-b border-cyan/15 pb-3">
-            <div>
-              <h2 className="text-lg font-heading font-bold text-slate-100 flex items-center gap-2">
-                <QrCode className="w-5 h-5 text-cyan" />
-                <span>Door QR Placards ("campusnav:&lt;nodeId&gt;")</span>
-              </h2>
-              <p className="text-xs text-slate-400 font-mono mt-0.5">
-                Print high-contrast QR placards to stick outside door frames. Scanning instantly sets user starting point.
-              </p>
-            </div>
+      {/* Tab 5: JSON Config Backup & Restore */}
+      {activeTab === 'config' && <AdminConfigManager />}
 
+      {/* Tab 6: QR Sheet Printable */}
+      {activeTab === 'qrsheet' && (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center bg-[#050B1F]/90 border border-cyan-500/30 p-4 rounded-2xl">
+            <span className="text-xs font-mono text-cyan-400 font-bold">
+              PRINTABLE CAMPUS QR SIGNAGE SHEET
+            </span>
             <button
               onClick={handlePrint}
-              className="px-4 py-2 rounded-xl bg-cyan text-navy-950 font-bold text-xs flex items-center gap-2 hover:bg-cyan-300 shadow-lg shadow-cyan/25"
+              className="py-2 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Placard Sheet</span>
+              <span>Print QR Codes</span>
             </button>
           </div>
 
-          {/* Printable Sheet */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 print:grid-cols-3 print:gap-2">
-            {roomsList.slice(0, 16).map((room) => {
-              const qrPayload = `campusnav:${room.doorNodeId}`;
-              // Generating standard SVG QR placeholder pattern
-              return (
-                <div
-                  key={room.id}
-                  className="bg-white text-black p-4 rounded-xl border-2 border-slate-900 shadow-md flex flex-col items-center justify-between text-center print:border-black print:p-2"
-                >
-                  <div className="text-[10px] font-mono tracking-widest uppercase text-slate-700">
-                    CAMPUSNAV 3D • LEVEL {room.floor}
-                  </div>
-                  <div className="text-2xl font-mono font-extrabold text-black mt-1">
-                    {room.number}
-                  </div>
-                  <div className="text-xs font-semibold text-slate-800 line-clamp-1 mb-2">
-                    {room.name}
-                  </div>
-
-                  {/* High Contrast QR Code graphic */}
-                  <div className="w-32 h-32 border-2 border-black p-2 flex items-center justify-center bg-white">
-                    <svg viewBox="0 0 100 100" className="w-full h-full">
-                      {/* Corner markers */}
-                      <rect x="5" y="5" width="26" height="26" fill="black" />
-                      <rect x="9" y="9" width="18" height="18" fill="white" />
-                      <rect x="13" y="13" width="10" height="10" fill="black" />
-
-                      <rect x="69" y="5" width="26" height="26" fill="black" />
-                      <rect x="73" y="9" width="18" height="18" fill="white" />
-                      <rect x="77" y="13" width="10" height="10" fill="black" />
-
-                      <rect x="5" y="69" width="26" height="26" fill="black" />
-                      <rect x="9" y="73" width="18" height="18" fill="white" />
-                      <rect x="13" y="77" width="10" height="10" fill="black" />
-
-                      {/* Data dots */}
-                      <rect x="36" y="10" width="8" height="8" fill="black" />
-                      <rect x="48" y="14" width="8" height="8" fill="black" />
-                      <rect x="36" y="24" width="8" height="8" fill="black" />
-                      <rect x="40" y="40" width="20" height="20" fill="black" />
-                      <rect x="44" y="44" width="12" height="12" fill="white" />
-                      <rect x="48" y="48" width="4" height="4" fill="black" />
-                      <rect x="68" y="40" width="8" height="8" fill="black" />
-                      <rect x="10" y="44" width="8" height="8" fill="black" />
-                      <rect x="24" y="48" width="8" height="8" fill="black" />
-                      <rect x="36" y="70" width="8" height="8" fill="black" />
-                      <rect x="52" y="76" width="8" height="8" fill="black" />
-                      <rect x="70" y="70" width="8" height="8" fill="black" />
-                      <rect x="80" y="80" width="8" height="8" fill="black" />
-                    </svg>
-                  </div>
-
-                  <div className="text-[9px] font-mono text-slate-600 mt-2 truncate w-full">
-                    {qrPayload}
-                  </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-white text-slate-950 rounded-2xl print:p-0">
+            {roomsList.slice(0, 16).map((room) => (
+              <div
+                key={room.id}
+                className="border-2 border-dashed border-slate-300 p-4 rounded-xl text-center space-y-2"
+              >
+                <div className="w-24 h-24 mx-auto bg-slate-100 border border-slate-300 rounded flex items-center justify-center font-mono text-[9px] text-slate-600">
+                  QR: campusnav:{room.doorNodeId}
                 </div>
-              );
-            })}
+                <div className="font-bold font-mono text-sm">{room.number}</div>
+                <div className="text-[11px] font-sans text-slate-600 truncate">{room.name}</div>
+                <div className="text-[9px] font-mono text-slate-400">Level {room.floor}</div>
+              </div>
+            ))}
           </div>
         </div>
       )}

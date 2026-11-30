@@ -1,14 +1,21 @@
-import rawData from './building.json';
-import { BuildingData, Room, NavNode, NavEdge, FloorInfo, DepartmentInfo } from './types';
+import { campusDataService } from '../services/campusDataService';
+import { Room, NavNode, NavEdge, FloorInfo, Department, Building, Facility } from './types';
 
-export const buildingData: BuildingData = rawData as unknown as BuildingData;
+const config = campusDataService.getConfig();
 
-export const floors: FloorInfo[] = buildingData.floors;
-export const rooms: Record<string, Room> = buildingData.rooms;
-export const roomsList: Room[] = Object.values(buildingData.rooms);
-export const nodes: Record<string, NavNode> = buildingData.nodes;
-export const edges: NavEdge[] = buildingData.edges;
-export const departments: DepartmentInfo[] = buildingData.departments;
+export const campusMetadata = config.metadata;
+export const buildings: Building[] = config.buildings;
+export const floors: FloorInfo[] = config.floors;
+export const rooms: Record<string, Room> = config.rooms;
+export const roomsList: Room[] = Object.values(config.rooms);
+export const nodes: Record<string, NavNode> = config.nodes;
+export const edges: NavEdge[] = config.edges;
+export const departments: Department[] = config.departments;
+export const facilities: Facility[] = config.facilities;
+
+export function getBuildingById(id: string): Building | undefined {
+  return buildings.find((b) => b.id === id);
+}
 
 export function getRoomById(id: string): Room | undefined {
   return rooms[id];
@@ -36,6 +43,6 @@ export function getUnverifiedRooms(): Room[] {
   return roomsList.filter((r) => !r.verified);
 }
 
-export function getDepartmentInfo(deptId: string): DepartmentInfo | undefined {
+export function getDepartmentInfo(deptId: string): Department | undefined {
   return departments.find((d) => d.id.toLowerCase() === deptId.toLowerCase());
 }

@@ -139,4 +139,47 @@ describe('CampusNav 3D Navigation System', () => {
     expect(seminar.length).toBeGreaterThan(0);
     expect(seminar.some((r) => r.number === 'Seminar-Hall')).toBe(true);
   });
+
+  it('6) Outdoor North Gate connects to Indoor multi-floor routes', () => {
+    // Route from North Gate to Floor 2 CSE HOD
+    const outdoorStart = 'node_gate_north';
+    const indoorDestDoor = 'door_room_224_f2_3_col';
+
+    const route = findRoute(outdoorStart, indoorDestDoor, {
+      destinationRoomId: 'room_224_f2_3_col',
+    });
+
+    expect(route).not.toBeNull();
+    if (route) {
+      expect(route.path.length).toBeGreaterThan(3);
+      expect(route.path[0]).toBe('node_gate_north');
+      expect(route.path[route.path.length - 1]).toBe('door_room_224_f2_3_col');
+      expect(route.floorsCovered).toContain(0);
+      expect(route.floorsCovered).toContain(2);
+      expect(route.totalDistance).toBeGreaterThan(50);
+    }
+  });
+
+  it('7) Seed accounts authenticate correctly with proper roles', async () => {
+    const { authService } = await import('../../services/authService');
+
+    // Student
+    const studentAuth = await authService.login('student@demo.edu', 'student');
+    expect(studentAuth.success).toBe(true);
+    expect(studentAuth.user?.role).toBe('student');
+
+    // Teacher
+    const teacherAuth = await authService.login('teacher@demo.edu', 'teacher');
+    expect(teacherAuth.success).toBe(true);
+    expect(teacherAuth.user?.role).toBe('teacher');
+
+    // Admin
+    const adminAuth = await authService.login('admin@demo.edu', 'admin');
+    expect(adminAuth.success).toBe(true);
+    expect(adminAuth.user?.role).toBe('admin');
+
+    // Invalid email
+    const invalidAuth = await authService.login('unknown@demo.edu', 'student');
+    expect(invalidAuth.success).toBe(false);
+  });
 });

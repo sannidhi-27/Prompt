@@ -9,6 +9,7 @@ import { RoomSignScannerModal } from './features/ocr/RoomSignScannerModal';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExplorerPage } from './pages/ExplorerPage';
+import { CampusMapPage } from './pages/CampusMapPage';
 import { SearchPage } from './pages/SearchPage';
 import { FloorsPage } from './pages/FloorsPage';
 import { DepartmentsPage } from './pages/DepartmentsPage';
@@ -16,6 +17,14 @@ import { RoomDetailsPage } from './pages/RoomDetailsPage';
 import { NavigatePage } from './pages/NavigatePage';
 import { EmergencyPage } from './pages/EmergencyPage';
 import { AdminPage } from './pages/AdminPage';
+import { StudentLoginPage } from './pages/StudentLoginPage';
+import { StudentDashboardPage } from './pages/StudentDashboardPage';
+import { TeacherLoginPage } from './pages/TeacherLoginPage';
+import { TeacherDashboardPage } from './pages/TeacherDashboardPage';
+import { AdminLoginPage } from './pages/AdminLoginPage';
+import { VisitorPage } from './pages/VisitorPage';
+import { VisitorDashboardPage } from './pages/VisitorDashboardPage';
+import { AuthGuard } from './components/auth/AuthGuard';
 import { QrCode, Camera } from 'lucide-react';
 
 export default function App() {
@@ -52,14 +61,43 @@ export default function App() {
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/campus" element={<CampusMapPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/explorer" element={<ExplorerPage />} />
+            <Route path="/indoor" element={<ExplorerPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/floors" element={<FloorsPage />} />
             <Route path="/departments" element={<DepartmentsPage />} />
             <Route path="/rooms/:number" element={<RoomDetailsPage />} />
             <Route path="/navigate" element={<NavigatePage />} />
             <Route path="/emergency" element={<EmergencyPage />} />
+            
+            {/* Visitor Flow */}
+            <Route path="/visitor" element={<VisitorPage />} />
+            <Route path="/visitor/dashboard" element={<VisitorDashboardPage />} />
+            
+            {/* Portals & Auth */}
+            <Route path="/student/login" element={<StudentLoginPage />} />
+            <Route
+              path="/student/dashboard"
+              element={
+                <AuthGuard allowedRoles={['student']}>
+                  <StudentDashboardPage />
+                </AuthGuard>
+              }
+            />
+
+            <Route path="/teacher/login" element={<TeacherLoginPage />} />
+            <Route
+              path="/teacher/dashboard"
+              element={
+                <AuthGuard allowedRoles={['teacher']}>
+                  <TeacherDashboardPage />
+                </AuthGuard>
+              }
+            />
+
+            <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/admin" element={<AdminPage />} />
           </Routes>
         </main>

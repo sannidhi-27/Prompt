@@ -160,9 +160,6 @@ export const RoomMesh: React.FC<RoomMeshProps> = ({
             }`}
           >
             <span>{room.number}</span>
-            {(!room.verified) && (
-              <span className="text-[9px] text-amber-400 font-bold" title="Unverified Room">?</span>
-            )}
           </div>
         </Html>
       )}

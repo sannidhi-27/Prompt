@@ -89,8 +89,8 @@ export function findRoute(
     graph = defaultGraph,
   } = options;
 
-  const startNode = nodes[startNodeId];
-  const destNode = nodes[destinationNodeId];
+  const startNode = graph.nodes[startNodeId];
+  const destNode = graph.nodes[destinationNodeId];
 
   if (!startNode || !destNode) {
     return null;
@@ -142,7 +142,8 @@ export function findRoute(
         destinationNodeId,
         cameFrom,
         destinationRoomId,
-        mode
+        mode,
+        graph
       );
     }
 
@@ -182,7 +183,8 @@ function buildRoute(
   destNodeId: string,
   cameFrom: Map<string, { fromNodeId: string; edgeDistance: number; edgeType: string }>,
   destinationRoomId?: string,
-  mode: NavigationMode = 'fastest'
+  mode: NavigationMode = 'fastest',
+  graph: NavigationGraph = defaultGraph
 ): NavigationRoute {
   const path: string[] = [destNodeId];
   let curr = destNodeId;
@@ -199,7 +201,7 @@ function buildRoute(
     path.unshift(curr);
   }
 
-  const pathNodes = path.map((id) => nodes[id]).filter(Boolean);
+  const pathNodes = path.map((id) => graph.nodes[id] || nodes[id]).filter(Boolean);
   const floorsCovered = Array.from(new Set(pathNodes.map((n) => n.floor))).sort((a, b) => a - b);
   
   // Turn-by-turn generation

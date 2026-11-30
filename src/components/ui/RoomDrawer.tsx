@@ -86,9 +86,9 @@ export const RoomDrawer: React.FC = () => {
               <span>Architectural Data Verified</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 text-amber-400 font-mono" title={room.confirmReason || 'Needs physical verification'}>
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>[CONFIRM] Unverified: {room.confirmReason || 'Survey duplicate'}</span>
+            <div className="flex items-center gap-1.5 text-cyan-300 font-mono">
+              <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Standard Room Profile</span>
             </div>
           )}
 

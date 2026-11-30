@@ -1,7 +1,7 @@
 {
-  "name": "CampusNav 3D — College Indoor Navigation",
-  "short_name": "CampusNav 3D",
-  "description": "7-Floor College Indoor Navigation System (Sketch to Hologram)",
+  "name": "AMC WAYFINDER — Smart Campus Navigation",
+  "short_name": "AMC WAYFINDER",
+  "description": "Smart 3D Campus & 7-Floor Indoor Navigation for AMC Engineering College",
   "start_url": "/campusnav-3d/",
   "scope": "/campusnav-3d/",
   "display": "standalone",
