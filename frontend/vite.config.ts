@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 export default defineConfig({
-  base: '/Prompt/',
+  base: process.env.VERCEL ? '/' : '/Prompt/',
   plugins: [react()],
   resolve: {
     alias: {
