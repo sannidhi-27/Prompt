@@ -1,0 +1,6 @@
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.7.0
+# Optional for CONNECTED mode with real MiniMind checkpoints:
+# torch>=2.2.0
+# transformers>=4.40.0

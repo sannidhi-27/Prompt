@@ -1,24 +1,37 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.db
+*.sqlite3
 
-node_modules
-dist
-dist-ssr
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+dist-ssr/
 *.local
 
-# Editor directories and files
+# Env & Secrets
+.env
+.env.*
+!.env.example
+
+# Model checkpoints & large artifacts
+model/checkpoints/
+*.pth
+*.pt
+*.safetensors
+*.bin
+
+# Logs & OS
+logs/
+*.log
+.DS_Store
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.idea/
