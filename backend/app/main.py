@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import threading
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
@@ -11,11 +12,23 @@ from app.database import init_db
 from app.routers import admin, ai, analytics, assessments, auth, challenges, ml_routes, model_lab
 from app.seed import seed_database
 
+_INIT_LOCK = threading.Lock()
+_DB_READY = False
+
+
+def _ensure_ready() -> None:
+    global _DB_READY
+    if not _DB_READY:
+        with _INIT_LOCK:
+            if not _DB_READY:
+                init_db()
+                seed_database()
+                _DB_READY = True
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_db()
-    seed_database()
+    _ensure_ready()
     yield
 
 
@@ -38,6 +51,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def ensure_db_middleware(request: Request, call_next):
+    _ensure_ready()
+    return await call_next(request)
 
 app.include_router(auth.router)
 app.include_router(challenges.router)

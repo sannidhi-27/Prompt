@@ -19,7 +19,9 @@ class Settings:
     JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))
     DATABASE_URL: str = os.getenv(
         "DATABASE_URL",
-        f"sqlite:///{(ROOT_DIR / 'backend' / 'skillproof.db').as_posix()}",
+        "sqlite:////tmp/skillproof.db"
+        if os.getenv("VERCEL")
+        else f"sqlite:///{(ROOT_DIR / 'backend' / 'skillproof.db').as_posix()}",
     )
     CORS_ORIGINS: list[str] = [
         o.strip()

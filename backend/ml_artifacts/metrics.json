@@ -1,0 +1,50 @@
+{
+  "model_version": "skillproof-sklearn-v2.0",
+  "trained_at": "2026-12-08T15:57:36.204563+00:00",
+  "data_source_tag": "synthetic \u2014 not real-world accuracy",
+  "metric_source": "measured",
+  "dataset": {
+    "path": "ml/data/synthetic_skill_dataset.csv",
+    "total_rows": 600,
+    "train_rows": 480,
+    "test_rows": 120,
+    "split_ratio": "80/20 stratified on gap_risk_label",
+    "features": [
+      "ai_assisted_score",
+      "independent_score",
+      "code_correctness",
+      "explanation_score",
+      "difficulty_level",
+      "prior_performance",
+      "retention_score",
+      "attempt_duration_sec",
+      "hint_count"
+    ]
+  },
+  "metrics": {
+    "next_performance_regressor": {
+      "algorithm": "GradientBoostingRegressor",
+      "r2": 0.8671,
+      "mae": 4.3669,
+      "source": "measured"
+    },
+    "gap_risk_classifier": {
+      "algorithm": "RandomForestClassifier",
+      "accuracy": 0.8833,
+      "macro_f1": 0.8855,
+      "source": "measured"
+    },
+    "personalized_difficulty_classifier": {
+      "algorithm": "RandomForestClassifier",
+      "accuracy": 0.9917,
+      "macro_f1": 0.9715,
+      "source": "measured"
+    },
+    "weak_dimension_classifier": {
+      "algorithm": "RandomForestClassifier",
+      "accuracy": 0.7583,
+      "macro_f1": 0.735,
+      "source": "measured"
+    }
+  }
+}

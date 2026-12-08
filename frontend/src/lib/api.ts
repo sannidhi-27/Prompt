@@ -1,4 +1,9 @@
-const DEFAULT_API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const DEFAULT_API_BASE = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+    ? ''
+    : 'http://127.0.0.1:8000')
+).replace(/\/$/, '');
 
 const TOKEN_KEY = 'skillproof_token';
 const API_URL_OVERRIDE_KEY = 'skillproof_api_url';

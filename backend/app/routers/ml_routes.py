@@ -2,19 +2,11 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from fastapi import APIRouter, Depends
 
 from app.security import get_current_user
+from app.services.ml_runtime import get_training_metrics, retrain_models
 from app.services.skill_intelligence import compute_student_intelligence
-
-ROOT_DIR = Path(__file__).resolve().parents[3]
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-
-from ml.predict import get_training_metrics  # noqa: E402
-from ml.train import train_and_evaluate  # noqa: E402
 
 router = APIRouter(prefix="/api/ml", tags=["ML Intelligence"])
 
@@ -36,4 +28,4 @@ def ml_predict_for_student(user: dict = Depends(get_current_user)) -> dict:
 
 @router.post("/retrain")
 def ml_retrain(user: dict = Depends(get_current_user)) -> dict:
-    return train_and_evaluate()
+    return retrain_models()

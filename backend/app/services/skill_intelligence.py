@@ -18,12 +18,7 @@ from typing import Any
 from app.database import execute, fetch_all, fetch_one, parse_json_col
 from app.services.bkt import get_user_skill_mastery
 
-# Make root /ml importable from backend
-ROOT_DIR = Path(__file__).resolve().parents[3]
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-
-from ml.predict import get_training_metrics, predict_learner_profile  # noqa: E402
+from app.services.ml_runtime import get_training_metrics, predict_learner_profile
 
 
 DIFFICULTY_NUM = {"beginner": 1, "intermediate": 2, "advanced": 3}
